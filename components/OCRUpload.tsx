@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { Physician, PatientData } from '@/lib/types'
 
 function toSlug(p: Physician) {
@@ -106,6 +106,22 @@ export default function OCRUpload({ physician, onComplete }: Props) {
     if (file) handleFile(file)
   }
 
+  // Desktop: allow pasting a screenshot straight from the clipboard (Ctrl+V / Cmd+V)
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if (processing) return
+      const item = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith('image/'))
+      const file = item?.getAsFile()
+      if (file) {
+        e.preventDefault()
+        processImage(file)
+      }
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [processing])
+
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setDragOver(false)
@@ -172,6 +188,7 @@ export default function OCRUpload({ physician, onComplete }: Props) {
             <div>
               <p className="text-sm font-medium text-gray-700">Tap to take a photo or choose a file</p>
               <p className="text-xs text-gray-400 mt-1">JPG, PNG, HEIC — up to 20MB</p>
+              <p className="text-xs text-gray-400 mt-1">On a computer: drag a screenshot here, click to choose a file, or press Ctrl+V (Cmd+V on Mac) to paste one.</p>
             </div>
           </div>
         )}
@@ -203,11 +220,20 @@ export default function OCRUpload({ physician, onComplete }: Props) {
       )}
 
       <div className="bg-red-50 border-2 border-red-400 rounded-lg px-4 py-3">
-        <p className="text-sm font-bold text-red-700 mb-2">Photo Instructions:</p>
+        <p className="text-sm font-bold text-red-700 mb-2">Photo Instructions (phone):</p>
         <ol className="text-sm text-red-700 space-y-1 list-decimal list-inside">
           <li>Keep phone <strong>12–15 inches</strong> away from the screen</li>
           <li>Hold phone <strong>straight and steady</strong> (not at an angle)</li>
           <li>Make sure <strong>all demographics are visible</strong> in the frame</li>
+        </ol>
+      </div>
+
+      <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+        <p className="text-sm font-semibold text-blue-800 mb-1">Using a desktop computer?</p>
+        <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
+          <li>Open the patient demographics screen in your EMR</li>
+          <li>Take a screenshot: <strong>Windows</strong> Win+Shift+S, <strong>Mac</strong> Cmd+Shift+4 (drag over the demographics)</li>
+          <li>Click the box above and press <strong>Ctrl+V</strong> (Cmd+V on Mac), or drag the saved screenshot into it</li>
         </ol>
       </div>
 

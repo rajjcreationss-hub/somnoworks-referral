@@ -4,6 +4,7 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'SomnoWorks / CardioWorx — Referral Portal',
   description: 'Physician referral portal for SomnoWorks and CardioWorx',
+  appleWebApp: { title: 'Referrals', capable: true },
 }
 
 export default function RootLayout({
